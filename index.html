@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiBDG – Mi Base de Datos de Videojuegos</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ===================== INICIO DE SESIÓN ===================== -->
+<section id="login-view" class="login-wrap">
+  <div class="card login-card">
+    <div class="logo">MB</div>
+    <h1>MiBDG</h1>
+    <p class="muted">Mi Base de Datos de Videojuegos</p>
+    <form id="login-form">
+      <label for="login-correo">Correo</label>
+      <input id="login-correo" type="email" required autofocus autocomplete="email" placeholder="ana.mora@correo.com">
+      <button type="submit" class="btn primary block">Entrar</button>
+    </form>
+    <p class="muted small">¿No tiene cuenta? <a href="#" id="show-registro">Registrarse</a></p>
+  </div>
+</section>
+
+<!-- ===================== APLICACIÓN ===================== -->
+<section id="app-view" class="hidden">
+  <header class="topbar">
+    <div class="brand"><span class="logo-mini">MB</span><span>MiBDG</span></div>
+    <nav id="tabs">
+      <button class="tab" data-tab="biblioteca">Biblioteca</button>
+      <button class="tab" data-tab="catalogo">Catálogo</button>
+      <button class="tab" data-tab="sesiones">Sesiones</button>
+      <button class="tab" data-tab="progreso">Progreso</button>
+      <button class="tab" data-tab="logros">Logros</button>
+      <button class="tab" data-tab="wishlist">Wishlist</button>
+      <button class="tab" data-tab="valoraciones">Valoraciones</button>
+      <button class="tab" data-tab="consola">Consola API</button>
+    </nav>
+    <div class="session">
+      <span id="session-label"></span>
+      <button id="logout" class="btn ghost">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Biblioteca -->
+    <div id="tab-biblioteca" class="tab-panel">
+      <div class="toolbar">
+        <h2>Mi biblioteca</h2>
+        <label class="inline"><input type="checkbox" id="bib-completados"> Solo terminados</label>
+        <span class="spacer"></span>
+        <button id="bib-refresh" class="btn ghost">Recargar</button>
+      </div>
+      <div id="bib-resumen" class="stats-row"></div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+          <tr><th>Juego</th><th>Plataforma</th><th>Sesiones</th><th>Horas</th><th>Última sesión</th><th>Progreso</th></tr>
+          </thead>
+          <tbody id="bib-rows"></tbody>
+        </table>
+      </div>
+      <div class="two-col">
+        <div class="card pad"><h3>Horas por mes</h3><div id="stat-mes" class="bars"></div></div>
+        <div class="card pad"><h3>Horas por género</h3><div id="stat-genero" class="bars"></div></div>
+      </div>
+    </div>
+
+    <!-- Catálogo -->
+    <div id="tab-catalogo" class="tab-panel hidden">
+      <div class="toolbar">
+        <h2>Catálogo</h2>
+        <input id="cat-titulo" type="search" placeholder="Buscar por título">
+        <select id="cat-genero" aria-label="Género"></select>
+        <select id="cat-plataforma" aria-label="Plataforma"></select>
+        <button id="cat-buscar" class="btn primary">Buscar</button>
+      </div>
+      <div id="cat-list" class="grid"></div>
+    </div>
+
+    <!-- Sesiones -->
+    <div id="tab-sesiones" class="tab-panel hidden">
+      <div class="toolbar">
+        <h2>Sesiones de juego</h2>
+        <select id="ses-filtro" aria-label="Filtrar por juego"></select>
+        <span class="spacer"></span>
+        <button id="ses-nueva" class="btn primary">Registrar sesión</button>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+          <tr><th>Juego</th><th>Plataforma</th><th>Inicio</th><th>Fin</th><th>Duración</th><th></th></tr>
+          </thead>
+          <tbody id="ses-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Progreso -->
+    <div id="tab-progreso" class="tab-panel hidden">
+      <div class="toolbar">
+        <h2>Progreso</h2>
+        <span class="spacer"></span>
+        <button id="pro-nuevo" class="btn primary">Registrar progreso</button>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+          <tr><th>Juego</th><th>Avance</th><th>Estado</th><th>Terminado el</th><th></th></tr>
+          </thead>
+          <tbody id="pro-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Logros -->
+    <div id="tab-logros" class="tab-panel hidden">
+      <div class="toolbar">
+        <h2>Logros</h2>
+        <label class="inline">Estado:
+          <select id="log-estado">
+            <option value="todos">Todos</option>
+            <option value="desbloqueados">Desbloqueados</option>
+            <option value="pendientes">Pendientes</option>
+          </select>
+        </label>
+        <label class="inline">Juego: <select id="log-juego"></select></label>
+      </div>
+      <div id="log-list" class="grid"></div>
+    </div>
+
+    <!-- Wishlist -->
+    <div id="tab-wishlist" class="tab-panel hidden">
+      <div class="toolbar">
+        <h2>Lista de deseos</h2>
+        <span class="spacer"></span>
+        <button id="wish-nuevo" class="btn primary">Agregar juego</button>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+          <tr><th>Juego</th><th>Agregado</th><th>Prioridad</th><th></th></tr>
+          </thead>
+          <tbody id="wish-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Valoraciones -->
+    <div id="tab-valoraciones" class="tab-panel hidden">
+      <div class="toolbar">
+        <h2>Mis valoraciones</h2>
+        <span class="spacer"></span>
+        <button id="val-nueva" class="btn primary">Valorar juego</button>
+      </div>
+      <div id="val-list" class="grid"></div>
+    </div>
+
+    <!-- Consola API -->
+    <div id="tab-consola" class="tab-panel hidden">
+      <div class="toolbar">
+        <h2>Consola API</h2>
+        <span class="spacer"></span>
+        <button id="log-clear" class="btn ghost">Limpiar</button>
+      </div>
+      <div id="log" class="card log"></div>
+    </div>
+  </main>
+</section>
+
+<!-- ===================== DIÁLOGOS ===================== -->
+<dialog id="dlg-registro">
+  <form id="form-registro" method="dialog">
+    <h3>Crear cuenta</h3>
+    <label for="dr-nombre">Nombre</label>
+    <input id="dr-nombre" required maxlength="100">
+    <label for="dr-correo">Correo</label>
+    <input id="dr-correo" type="email" required maxlength="150">
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn primary">Registrarse</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-sesion">
+  <form id="form-sesion" method="dialog">
+    <h3>Registrar sesión</h3>
+    <label for="ds-juego">Juego</label>
+    <select id="ds-juego" required></select>
+    <label for="ds-plataforma">Plataforma</label>
+    <select id="ds-plataforma" required></select>
+    <label for="ds-inicio">Inicio</label>
+    <input id="ds-inicio" type="datetime-local" required>
+    <label for="ds-fin">Fin</label>
+    <input id="ds-fin" type="datetime-local" required>
+    <p id="ds-error" class="field-error hidden"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-progreso">
+  <form id="form-progreso" method="dialog">
+    <h3>Progreso</h3>
+    <label for="dp-juego">Juego</label>
+    <select id="dp-juego" required></select>
+    <label for="dp-porcentaje">Porcentaje (0 a 100)</label>
+    <input id="dp-porcentaje" type="number" min="0" max="100" step="0.5" required>
+    <label class="inline check"><input id="dp-completado" type="checkbox"> Juego terminado</label>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-valoracion">
+  <form id="form-valoracion" method="dialog">
+    <h3>Valoración</h3>
+    <label for="dv-juego">Juego</label>
+    <select id="dv-juego" required></select>
+    <label for="dv-puntuacion">Puntuación (1 a 10)</label>
+    <input id="dv-puntuacion" type="number" min="1" max="10" step="1" required>
+    <label for="dv-comentario">Comentario</label>
+    <textarea id="dv-comentario" rows="3" maxlength="500"></textarea>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-wishlist">
+  <form id="form-wishlist" method="dialog">
+    <h3>Agregar a la lista de deseos</h3>
+    <label for="dw-juego">Juego</label>
+    <select id="dw-juego" required></select>
+    <label for="dw-prioridad">Prioridad</label>
+    <select id="dw-prioridad">
+      <option value="alta">Alta</option>
+      <option value="media" selected>Media</option>
+      <option value="baja">Baja</option>
+    </select>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn primary">Agregar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
